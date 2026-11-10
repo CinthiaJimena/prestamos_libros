@@ -41,7 +41,7 @@
       "source": "firebase/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/firebase-crashlytics/SKILL.md",
-      "computedHash": "6a2140c7f16258a7ffc4ed951dbd7d9d222e0963c55ac730b632fcd5f56c9cc2"
+      "computedHash": "db88c50a31c4c37093693454ff9eb696047018342813f5773b03ade4c1445819"
     },
     "firebase-data-connect": {
       "source": "firebase/agent-skills",

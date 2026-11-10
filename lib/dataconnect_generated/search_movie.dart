@@ -1,8 +1,8 @@
 part of 'generated.dart';
 
 class SearchMovieVariablesBuilder {
-  Optional<String> _titleInput = Optional.optional(nativeFromJson, nativeToJson);
-  Optional<String> _genre = Optional.optional(nativeFromJson, nativeToJson);
+  final Optional<String> _titleInput = Optional.optional(nativeFromJson, nativeToJson);
+  final Optional<String> _genre = Optional.optional(nativeFromJson, nativeToJson);
 
   final FirebaseDataConnect _dataConnect;
   SearchMovieVariablesBuilder titleInput(String? t) {
@@ -70,7 +70,7 @@ class SearchMovieMovies {
     return json;
   }
 
-  SearchMovieMovies({
+  const SearchMovieMovies({
     required this.id,
     required this.title,
     this.genre,
@@ -109,7 +109,7 @@ class SearchMovieData {
     return json;
   }
 
-  SearchMovieData({
+  const SearchMovieData({
     required this.movies,
   });
 }
@@ -164,4 +164,3 @@ class SearchMovieVariables {
     required this.genre,
   });
 }
-

@@ -1,0 +1,253 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
+
+class LoginScreen extends StatefulWidget {
+  const LoginScreen({super.key});
+
+  @override
+  State<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends State<LoginScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+  final _confirmPassword = TextEditingController();
+
+  bool _isRegistering = false;
+  bool _isSubmitting = false;
+  bool _obscurePassword = true;
+
+  @override
+  void dispose() {
+    _email.dispose();
+    _password.dispose();
+    _confirmPassword.dispose();
+    super.dispose();
+  }
+
+  String? _validateEmail(String? value) {
+    final email = value?.trim() ?? '';
+    if (email.isEmpty) return 'Ingresa tu correo electrónico';
+    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
+      return 'Ingresa un correo electrónico válido';
+    }
+    return null;
+  }
+
+  String? _validatePassword(String? value) {
+    if (value == null || value.isEmpty) return 'Ingresa tu contraseña';
+    if (value.length < 6) return 'Usa al menos 6 caracteres';
+    return null;
+  }
+
+  String? _validateConfirmation(String? value) {
+    if (value != _password.text) return 'Las contraseñas no coinciden';
+    return null;
+  }
+
+  String _authErrorMessage(FirebaseAuthException error) {
+    return switch (error.code) {
+      'email-already-in-use' => 'Ya existe una cuenta con ese correo.',
+      'invalid-email' => 'El correo electrónico no es válido.',
+      'weak-password' => 'La contraseña debe tener al menos 6 caracteres.',
+      'user-not-found' ||
+      'wrong-password' ||
+      'invalid-credential' => 'Correo o contraseña incorrectos.',
+      'too-many-requests' =>
+        'Demasiados intentos. Espera un momento y vuelve a intentarlo.',
+      'network-request-failed' =>
+        'No se pudo conectar. Revisa tu conexión a internet.',
+      'operation-not-allowed' =>
+        'El inicio con correo y contraseña no está habilitado en Firebase.',
+      _ => 'No se pudo completar la autenticación (${error.code}).',
+    };
+  }
+
+  Future<void> _submit() async {
+    if (!_formKey.currentState!.validate()) return;
+    setState(() => _isSubmitting = true);
+    try {
+      final auth = FirebaseAuth.instance;
+      final email = _email.text.trim();
+      if (_isRegistering) {
+        await auth.createUserWithEmailAndPassword(
+          email: email,
+          password: _password.text,
+        );
+      } else {
+        await auth.signInWithEmailAndPassword(
+          email: email,
+          password: _password.text,
+        );
+      }
+    } on FirebaseAuthException catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(_authErrorMessage(error))));
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error al iniciar sesión: $error')),
+      );
+    } finally {
+      if (mounted) setState(() => _isSubmitting = false);
+    }
+  }
+
+  Future<void> _sendPasswordReset() async {
+    final emailError = _validateEmail(_email.text);
+    if (emailError != null) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(emailError)));
+      return;
+    }
+    try {
+      await FirebaseAuth.instance.sendPasswordResetEmail(
+        email: _email.text.trim(),
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Te enviamos un enlace para restablecer la contraseña.',
+          ),
+        ),
+      );
+    } on FirebaseAuthException catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(_authErrorMessage(error))));
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('No se pudo enviar el correo: $error')),
+      );
+    }
+  }
+
+  void _toggleMode() {
+    setState(() {
+      _isRegistering = !_isRegistering;
+      _formKey.currentState?.reset();
+      _password.clear();
+      _confirmPassword.clear();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final title = _isRegistering ? 'Crear cuenta' : 'Iniciar sesión';
+    return Scaffold(
+      appBar: AppBar(title: const Text('Préstamos de Libros')),
+      body: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Icon(
+                    Icons.menu_book_rounded,
+                    size: 72,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    title,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.headlineSmall,
+                  ),
+                  const SizedBox(height: 24),
+                  TextFormField(
+                    controller: _email,
+                    keyboardType: TextInputType.emailAddress,
+                    autofillHints: const [AutofillHints.email],
+                    decoration: const InputDecoration(
+                      labelText: 'Correo electrónico',
+                      prefixIcon: Icon(Icons.email_outlined),
+                      border: OutlineInputBorder(),
+                    ),
+                    validator: _validateEmail,
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: _password,
+                    obscureText: _obscurePassword,
+                    autofillHints: [
+                      _isRegistering
+                          ? AutofillHints.newPassword
+                          : AutofillHints.password,
+                    ],
+                    decoration: InputDecoration(
+                      labelText: 'Contraseña',
+                      prefixIcon: const Icon(Icons.lock_outline),
+                      border: const OutlineInputBorder(),
+                      suffixIcon: IconButton(
+                        tooltip: _obscurePassword
+                            ? 'Mostrar contraseña'
+                            : 'Ocultar contraseña',
+                        onPressed: () => setState(
+                          () => _obscurePassword = !_obscurePassword,
+                        ),
+                        icon: Icon(
+                          _obscurePassword
+                              ? Icons.visibility
+                              : Icons.visibility_off,
+                        ),
+                      ),
+                    ),
+                    validator: _validatePassword,
+                  ),
+                  if (_isRegistering) ...[
+                    const SizedBox(height: 12),
+                    TextFormField(
+                      controller: _confirmPassword,
+                      obscureText: _obscurePassword,
+                      decoration: const InputDecoration(
+                        labelText: 'Confirmar contraseña',
+                        prefixIcon: Icon(Icons.lock_outline),
+                        border: OutlineInputBorder(),
+                      ),
+                      validator: _validateConfirmation,
+                    ),
+                  ],
+                  if (!_isRegistering)
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton(
+                        onPressed: _isSubmitting ? null : _sendPasswordReset,
+                        child: const Text('Olvidé mi contraseña'),
+                      ),
+                    ),
+                  const SizedBox(height: 12),
+                  FilledButton(
+                    onPressed: _isSubmitting ? null : _submit,
+                    child: _isSubmitting
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : Text(title),
+                  ),
+                  TextButton(
+                    onPressed: _isSubmitting ? null : _toggleMode,
+                    child: Text(
+                      _isRegistering
+                          ? '¿Ya tienes una cuenta? Inicia sesión'
+                          : '¿No tienes cuenta? Regístrate',
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

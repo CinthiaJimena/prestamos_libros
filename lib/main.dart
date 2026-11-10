@@ -4,17 +4,11 @@ import 'package:flutter/material.dart';
 
 import 'firebase_options.dart'; // generado por: flutterfire configure
 import 'screens/home_screen.dart';
+import 'screens/login_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  try {
-    if (FirebaseAuth.instance.currentUser == null) {
-      await FirebaseAuth.instance.signInAnonymously();
-    }
-  } catch (e) {
-    debugPrint('Error en auth anónima: $e');
-  }
   runApp(const MyApp());
 }
 
@@ -27,7 +21,21 @@ class MyApp extends StatelessWidget {
       title: 'Préstamos de Libros',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(colorSchemeSeed: Colors.indigo, useMaterial3: true),
-      home: const HomeScreen(),
+      home: StreamBuilder<User?>(
+        stream: FirebaseAuth.instance.authStateChanges(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Scaffold(
+              body: Center(child: CircularProgressIndicator()),
+            );
+          }
+          final user = snapshot.data;
+          if (user == null || user.isAnonymous) {
+            return const LoginScreen();
+          }
+          return const HomeScreen();
+        },
+      ),
     );
   }
 }

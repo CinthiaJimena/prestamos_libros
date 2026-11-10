@@ -47,7 +47,14 @@ class ListaScreen extends StatelessWidget {
           if (snap.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
           }
-          final docs = snap.data?.docs ?? [];
+          final docs = (snap.data?.docs ?? []).toList();
+          docs.sort((a, b) {
+            final aCreated = a.data()['createdAt'] as Timestamp?;
+            final bCreated = b.data()['createdAt'] as Timestamp?;
+            if (aCreated == null) return bCreated == null ? 0 : 1;
+            if (bCreated == null) return -1;
+            return bCreated.compareTo(aCreated);
+          });
           if (docs.isEmpty) {
             return const Center(child: Text('Aún no hay préstamos'));
           }
