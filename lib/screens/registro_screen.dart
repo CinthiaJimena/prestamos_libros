@@ -94,9 +94,12 @@ class _RegistroScreenState extends State<RegistroScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Registrar préstamo')),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Form(
+      body: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 520),
+            child: Form(
           key: _formKey,
           child: Column(
             children: [
@@ -194,8 +197,10 @@ class _RegistroScreenState extends State<RegistroScreen> {
                 ),
               ),
             ],
+            ),
           ),
         ),
+      ),
       ),
     );
   }

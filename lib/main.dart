@@ -30,10 +30,16 @@ class MyApp extends StatelessWidget {
             );
           }
           final user = snapshot.data;
-          if (user == null || user.isAnonymous) {
-            return const LoginScreen();
-          }
-          return const HomeScreen();
+          final Widget child = (user == null || user.isAnonymous)
+              ? const LoginScreen(key: ValueKey('login'))
+              : HomeScreen(
+                  key: const ValueKey('home'),
+                  userEmail: user.email,
+                );
+          return AnimatedSwitcher(
+            duration: const Duration(milliseconds: 250),
+            child: child,
+          );
         },
       ),
     );

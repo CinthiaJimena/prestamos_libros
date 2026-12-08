@@ -1,7 +1,8 @@
 # Préstamos de Libros
 
 Aplicación Flutter para registrar préstamos, consultar su estado y marcar la
-devolución. Usa Firebase Authentication anónima y Cloud Firestore.
+devolución. Usa Firebase Authentication (correo y contraseña) y Cloud Firestore
+en sus versiones web y app móvil (Android).
 
 ## Requisitos
 
@@ -16,7 +17,8 @@ Comprueba la instalación con `flutter doctor`.
 
 1. Crea un proyecto en [Firebase Console](https://console.firebase.google.com/).
 2. En la consola, crea la base de datos de Cloud Firestore y activa el método
-   **Anónimo** en Authentication > Sign-in method.
+   **Correo electrónico/contraseña** en Authentication > Sign-in method (o
+   despliega la configuración de `firebase.json` con `firebase deploy --only auth`).
 3. Inicia sesión en la terminal:
 
    ```powershell
