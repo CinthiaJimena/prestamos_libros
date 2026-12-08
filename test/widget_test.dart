@@ -129,6 +129,7 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: LoginScreen()));
 
     expect(find.text('Iniciar sesión'), findsNWidgets(2));
+    await tester.ensureVisible(find.text('¿No tienes cuenta? Regístrate'));
     await tester.tap(find.text('¿No tienes cuenta? Regístrate'));
     await tester.pumpAndSettle();
 
@@ -150,6 +151,28 @@ void main() {
     await tester.tap(find.byTooltip('Mostrar contraseña'));
     await tester.pump();
     expect(find.byTooltip('Ocultar contraseña'), findsOneWidget);
+  });
+
+  testWidgets('muestra y ejecuta el botón de acceso con Google', (
+    tester,
+  ) async {
+    var googleCalled = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: LoginScreen(
+          onGoogleSignIn: () async {
+            googleCalled = true;
+          },
+        ),
+      ),
+    );
+
+    expect(find.text('Continuar con Google'), findsOneWidget);
+    await tester.ensureVisible(find.text('Continuar con Google'));
+    await tester.tap(find.text('Continuar con Google'));
+    await tester.pump();
+
+    expect(googleCalled, isTrue);
   });
 
   testWidgets('despliega los préstamos en cascada hacia la derecha', (

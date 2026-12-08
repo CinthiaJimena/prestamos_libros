@@ -2,7 +2,16 @@
   "auth": {
     "providers": {
       "anonymous": false,
-      "emailPassword": true
+      "emailPassword": true,
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "Préstamos de Libros",
+        "supportEmail": "jimenala.ti23@utsjr.edu.mx",
+        "authorizedRedirectUris": [
+          "https://bd-proyecto-5ec91.firebaseapp.com/__/auth/handler",
+          "https://bd-proyecto-5ec91.web.app/__/auth/handler",
+          "http://localhost"
+        ]
+      }
     }
   },
   "firestore": {

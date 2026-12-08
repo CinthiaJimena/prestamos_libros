@@ -1,7 +1,7 @@
 # Préstamos de Libros
 
 Aplicación Flutter para registrar préstamos, consultar su estado y marcar la
-devolución. Usa Firebase Authentication (correo y contraseña) y Cloud Firestore
+devolución. Usa Firebase Authentication (correo/contraseña y Google) y Cloud Firestore
 en sus versiones web y app móvil (Android).
 
 ## Requisitos
