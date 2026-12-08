@@ -115,7 +115,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                TextButton.icon(
+                FilledButton.tonalIcon(
                   icon: _cargandoIniciales
                       ? const SizedBox(
                           width: 16,

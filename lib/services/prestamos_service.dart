@@ -58,6 +58,7 @@ abstract class PrestamosRepository {
   Stream<List<Prestamo>> prestamosStream();
   Future<void> marcarDevuelto(String id, bool valor);
   Future<void> eliminar(String id);
+  Future<int> cargarPrestamosIniciales();
 }
 
 class PrestamosService implements PrestamosRepository {
@@ -253,6 +254,7 @@ class PrestamosService implements PrestamosRepository {
 
   /// Carga en lote los 15 préstamos iniciales para el usuario autenticado,
   /// omitiendo registros que ya existan con el mismo libro y prestatario.
+  @override
   Future<int> cargarPrestamosIniciales() async {
     final uid = _ownerUid;
     final existentes = await _col.where('ownerUid', isEqualTo: uid).get();

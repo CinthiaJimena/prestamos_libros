@@ -27,6 +27,7 @@ class _ListaScreenState extends State<ListaScreen> {
   StreamSubscription<List<Prestamo>>? _subscription;
   List<Prestamo> _latestSnapshot = const [];
   bool _loading = true;
+  bool _cargandoIniciales = false;
   Object? _error;
 
   @override
@@ -271,10 +272,46 @@ class _ListaScreenState extends State<ListaScreen> {
     );
   }
 
+  Future<void> _cargarPrestamosIniciales() async {
+    setState(() => _cargandoIniciales = true);
+    try {
+      final agregados = await _service.cargarPrestamosIniciales();
+      if (!mounted) return;
+      final mensaje = agregados > 0
+          ? 'Se agregaron $agregados préstamos correctamente.'
+          : 'Los 15 préstamos ya estaban registrados.';
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(mensaje)));
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Error al cargar préstamos: $e')));
+    } finally {
+      if (mounted) setState(() => _cargandoIniciales = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Préstamos')),
+      appBar: AppBar(
+        title: const Text('Préstamos'),
+        actions: [
+          IconButton(
+            tooltip: 'Cargar los 15 préstamos',
+            onPressed: _cargandoIniciales ? null : _cargarPrestamosIniciales,
+            icon: _cargandoIniciales
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.playlist_add),
+          ),
+        ],
+      ),
       body: _buildBody(context),
     );
   }
@@ -303,7 +340,22 @@ class _ListaScreenState extends State<ListaScreen> {
               child: AnimatedOpacity(
                 opacity: _items.isEmpty ? 1.0 : 0.0,
                 duration: const Duration(milliseconds: 240),
-                child: const Center(child: Text('Aún no hay préstamos')),
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Text('Aún no hay préstamos'),
+                      const SizedBox(height: 16),
+                      FilledButton.tonalIcon(
+                        onPressed: _cargandoIniciales
+                            ? null
+                            : _cargarPrestamosIniciales,
+                        icon: const Icon(Icons.playlist_add),
+                        label: const Text('Cargar los 15 préstamos'),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
           ],

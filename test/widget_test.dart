@@ -39,6 +39,9 @@ class _FakePrestamosRepository implements PrestamosRepository {
     }
   }
 
+  @override
+  Future<int> cargarPrestamosIniciales() async => 0;
+
   void dispose() {
     _controller.close();
   }
